@@ -1,0 +1,24 @@
+name: label-actor
+on:
+  issues:
+    types: [labeled]
+  pull_request_target:
+    types: [labeled]
+permissions:
+  contents: read
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Judge the label as the factory does
+        env:
+          LABEL: ${{ github.event.label.name }}
+          ACTOR: ${{ github.event.sender.login }}
+          ACTOR_TYPE: ${{ github.event.sender.type }}
+        run: |
+          echo "label=$LABEL actor=$ACTOR type=$ACTOR_TYPE"
+          if [ "$ACTOR" = "bengous" ]; then
+            echo "::notice::$LABEL added by the owner"
+          else
+            echo "::warning::$LABEL added by $ACTOR, not the owner"
+          fi
